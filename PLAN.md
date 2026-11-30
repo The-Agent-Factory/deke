@@ -2,6 +2,13 @@
 **Last updated:** 2026-11-30 (afternoon)
 **Status:** active
 
+## 2026-11-30 (later): NEW FOOTAGE MINED (Carnegie Hall tips + Teaching 1700 kids), 11 items in the bank
+
+- **Denis: "mine the new Deke footage".** Mined by hand with MINE-PROMPT.md rules; files `engine/state/mined-dbx_Carnegie_Hall_4_tips_DJI_20261125071803_0065_D.json` and `mined-dbx_Teaching_1700_kids_DJI_20261027223921_0063_D.json`; `add_items.py` passed both first time. Bank backup `engine/bank.json.pre-mine-carnegie-kids-2026-11-30`. Nothing rendered, scheduled or posted.
+- **Carnegie Hall (DJI_0065, Nov 25 selfie backstage, Deke alone, blur43, needs_deke false):** reels `carnegie-perform-perform-perform` (p8, 27.7 s), `carnegie-connection-not-perfection` (p8, 24.6 s, editNote: ear check a possible restart at 1:29), `carnegie-business-business-business` (p6, 35.7 s), `carnegie-connect-no-little-people` (p7, 34.1 s); text `text-carnegie-four-words` (p7), `text-business-half-your-time` (p5). The Taylor Swift / awards show story (3:37 to 4:13) left out: details unverified. DJI_0064 = false start of the same take, not used.
+- **Teaching 1700 kids (DJI_0063, 44:43 school assembly, wide stage shot, blur169):** reels `kids-benji-is-based-on-me` (p9, 18.5 s), `kids-movie-song-filmed-for-a-week` (p8, 35.2 s, Sing-Off 17 cameras vs one movie camera, Barden Bellas finale filmed for a week), `kids-in-your-eyes-vocal-percussion` (p8, 27.5 s), `kids-hi-hat-breathe-in-on-the-teeth` (p6, 43.9 s); text `text-how-movie-singers-learn-their-parts` (p6). **All needs_deke true:** hundreds of students' faces are on camera and audible, so each needs Deke's OK plus the school's consent, or a tight crop on Deke only. Captions are re-transcribed at render with a whisperPrompt and captionFixes (Barden Bellas, Sing-Off, a cappella, In Your Eyes).
+- **Blocker (Denis/Deke):** school consent for the four kids reels (or OK to crop tight on Deke so no student is identifiable).
+
 ## 2026-11-30: AUTOPILOT "3 FAILED" EVERY RUN + TWO MORNING RUN FAILURES (fixed in code, nothing for Denis)
 
 - **"3 new clips indexed, 3 failed" on every run since Nov 29:** the Vocestra Show Player (`vocestra/show-rig/player/server.py`, fixed `PORT = 8765`, running since Nov 29 1:35 PM) took port 8765, which was also `dropbox_stream.py`'s default. `_up()` saw any 200 on the port and trusted it, so every clip read went to the show player and came back 404. Clips stuck: `Carnegie Hall - 4 tips/` DJI 0064 + 0065 (new, Nov 25) and `Teaching 1700 kids/` DJI 0063 (15.35 GB). Dropbox itself was fine (temporary links OK).
