@@ -122,8 +122,11 @@ def framing_filter(framing):
         y = 285
     elif kind == "region":
         # One tile of a split screen (e.g. Deke's half of a Zoom call): crop x,y,w,h in 1920x1080 pixels.
+        # Cropped at the source's own resolution (coords still in 1920x1080 units), so a tight crop of 4K footage
+        # stays sharp (2026-11-30: tight crop on Deke in the school assembly clip, students kept out of frame).
         x, y0, w, h = framing["x"], framing["y"], framing["w"], framing["h"]
-        fg = f"scale=1920:1080,crop={w}:{h}:{x}:{y0},scale=1080:-2:flags=lanczos"
+        fg = (f"crop=trunc(iw*{w}/1920/2)*2:trunc(ih*{h}/1080/2)*2:trunc(iw*{x}/1920):trunc(ih*{y0}/1080),"
+              f"scale=1080:-2:flags=lanczos")
         y = max(120, 1250 - round(1080 * h / w))
     elif kind == "blur43":
         # 4:3 centre window, bigger face than blur169, still keeps a moving speaker in frame.
