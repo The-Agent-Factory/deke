@@ -31,7 +31,10 @@ RCLONE = os.environ.get("RCLONE_EXE") or os.path.join(
 RCLONE_REMOTE = "dropbox"
 FOLDER = "TotalVocal Skool"
 REMOTE = f"{RCLONE_REMOTE}:{FOLDER}"  # kept for callers that print it
-PORT = int(os.environ.get("DEKE_DBX_PORT", "8765"))
+# 8791 since 2026-11-30: 8765 belongs to the Vocestra Show Player (vocestra/show-rig/player), and while it
+# ran, _up() took it for this proxy and every clip came back 404 (3 clips failed on every autopilot run).
+PORT = int(os.environ.get("DEKE_DBX_PORT", "8791"))
+OK_BODY = b"dropbox_stream ok"
 BASE = f"http://127.0.0.1:{PORT}/"
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
 # Not trip footage: our own old pull copies (deke-media) and our renders (card68 masters).
@@ -80,8 +83,9 @@ def _api(endpoint, arg, ns=FOLDER):
     namespace (Dropbox-API-Path-Root), which works even when the folder is not in Denis's Dropbox.
     Retries once with a fresh token on 401."""
     root = None if ns is None else _ns(ns)
-    for attempt in (0, 1):
-        h = {"Authorization": "Bearer " + _token(refresh=attempt == 1), "Content-Type": "application/json"}
+    refresh, waits = False, [20, 60, 120]  # network waits: the 6-hourly run can fire right as the PC wakes,
+    while True:                            # before Wi-Fi is back (2026-11-30 01:27 and 07:27: WinError 10061)
+        h = {"Authorization": "Bearer " + _token(refresh=refresh), "Content-Type": "application/json"}
         if root:
             h["Dropbox-API-Path-Root"] = json.dumps({".tag": "namespace_id", "namespace_id": root})
         req = urllib.request.Request("https://api.dropboxapi.com/2/" + endpoint, data=json.dumps(arg).encode(), headers=h)
@@ -89,9 +93,16 @@ def _api(endpoint, arg, ns=FOLDER):
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            if e.code == 401 and attempt == 0:
+            if e.code == 401 and not refresh:
+                refresh = True
                 continue
             raise SystemExit(f"Dropbox {endpoint} failed: {e.code} {e.read()[:300]!r}")
+        except urllib.error.URLError as e:
+            if not waits:
+                raise SystemExit(f"Dropbox {endpoint} unreachable after 3 retries (about 3.5 min): {e.reason}")
+            w = waits.pop(0)
+            print(f"Dropbox {endpoint} unreachable ({e.reason}); retrying in {w} s", file=sys.stderr)
+            time.sleep(w)
 
 
 def list_remote(folder=FOLDER):
@@ -147,7 +158,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def _serve(self, head):
         rel = urllib.parse.unquote(self.path.split("?", 1)[0]).lstrip("/")
         if not rel:
-            self._plain(200, b"dropbox_stream ok")
+            self._plain(200, OK_BODY)
             return
         rng = self.headers.get("Range")
         want = {"Range": "bytes=0-0"} if head else ({"Range": rng} if rng else {})
@@ -201,11 +212,16 @@ class _Handler(http.server.BaseHTTPRequestHandler):
 
 
 def _up():
+    """True only when OUR proxy answers on PORT. Another app on the port raises instead of being trusted."""
     try:
         with urllib.request.urlopen(BASE, timeout=3) as r:
-            return r.status == 200
+            body = r.read(64)
     except Exception:
         return False
+    if body != OK_BODY:
+        raise SystemExit(f"port {PORT} is taken by another app (not dropbox_stream). "
+                         f"Stop it or set DEKE_DBX_PORT to a free port.")
+    return True
 
 
 @contextlib.contextmanager

@@ -1,6 +1,14 @@
 # Deke: Plan
-**Last updated:** 2026-11-23 (morning)
+**Last updated:** 2026-11-30 (afternoon)
 **Status:** active
+
+## 2026-11-30: AUTOPILOT "3 FAILED" EVERY RUN + TWO MORNING RUN FAILURES (fixed in code, nothing for Denis)
+
+- **"3 new clips indexed, 3 failed" on every run since Nov 29:** the Vocestra Show Player (`vocestra/show-rig/player/server.py`, fixed `PORT = 8765`, running since Nov 29 1:35 PM) took port 8765, which was also `dropbox_stream.py`'s default. `_up()` saw any 200 on the port and trusted it, so every clip read went to the show player and came back 404. Clips stuck: `Carnegie Hall - 4 tips/` DJI 0064 + 0065 (new, Nov 25) and `Teaching 1700 kids/` DJI 0063 (15.35 GB). Dropbox itself was fine (temporary links OK).
+- **Fix (`engine/dropbox_stream.py`):** default port now **8791** (`DEKE_DBX_PORT` still overrides; the Vocestra player keeps 8765 for the Dec 13 show, untouched). `_up()` now checks the body is `dropbox_stream ok` and stops with "port taken by another app" instead of trusting a stranger.
+- **01:27 and 07:27 runs failed with WinError 10061 (connection refused to api.dropboxapi.com):** no proxy set; both runs fired 4 min late = PC waking from sleep before the network was back. `_api()` now waits 20 / 60 / 120 s and retries on a network error, then fails loudly.
+- **The 08:30 watchdog red (exit 2) was the 07:27 failure.** Should clear on the next good run.
+- **Verified 2026-11-30 ~2:15 PM:** a manual indexer run on the new port indexed all 3 with 0 errors: Carnegie Hall 0065 (4:33, "Hi folks, I'm backstage at Carnegie Hall, my 10th performance here"), 0064 (39 s), Teaching 1700 kids 0063 (44:43, a four-part harmony lesson). Ready to mine.
 
 ## 2026-11-23: WATCHDOG RED "AUTOPILOT 475 HOURS" (root cause found, Dropbox fix waiting on Denis)
 
