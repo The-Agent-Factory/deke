@@ -77,7 +77,19 @@ def check():
         age = (t - datetime.datetime.fromisoformat(lw["finished"])).total_seconds() / 86400
         facts["last_weekly"] = lw["finished"][:16]
         if not lw.get("ok"):
-            red.append(f"The last weekly run failed: {lw.get('error', 'no detail')[:400]}")
+            # Say which step failed. When only some renders were refused and the week was still planned,
+            # that is a heads-up (the queue is fine), not a failed run.
+            bad = {k: str(v) for k, v in (lw.get("steps") or {}).items()
+                   if not (str(v) == "ok" or "weeks in bank" in str(v))}
+            planned = any(k.startswith("plan") and str(v) == "ok" for k, v in (lw.get("steps") or {}).items())
+            if lw.get("error") or not bad or set(bad) != {"render"} or not planned:
+                detail = lw.get("error") or "; ".join(f"{k}: {v.strip().splitlines()[-1][:160]}" for k, v in bad.items()) or "no detail"
+                red.append(f"The last weekly run failed: {detail[:400]}")
+            else:
+                refused = [f"{i['id']} ({(i.get('error') or 'no reason saved').replace('RENDER FAILED: ', '')[:110]})"
+                           for i in load_bank()["items"] if i.get("status") == "render_failed"]
+                amber.append("The last weekly run planned the week, but some reels were not rendered: "
+                             + ("; ".join(refused) if refused else bad["render"].strip().splitlines()[-1][:200]))
         elif age > 8:
             red.append(f"The weekly run has not run for {age:.0f} days. Check the 'Deke Engine Weekly' scheduled task.")
 
@@ -97,16 +109,25 @@ def check():
     # 5. Footage autopilot
     try:
         lines = open(AUTOPILOT_LOG, encoding="utf-8", errors="replace").read().strip().splitlines()
-        stamp = lines[-1][1:25]
+        # An entry starts with "[<UTC time>]"; an error entry runs over several lines, so only the
+        # stamped lines are entries and the lines after the last stamp are its detail.
+        idx = [n for n, l in enumerate(lines) if l[:3] == "[20" and l[24:26] == "Z]"]
+        if not idx:
+            raise ValueError("no dated entry in the log")
+        entries = [lines[n] for n in idx]
+        tail = lines[idx[-1] + 1:]
+        stamp = entries[-1][1:25]
         age_h = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))).total_seconds() / 3600
-        facts["autopilot_last"] = lines[-1][:120]
+        facts["autopilot_last"] = entries[-1][:120]
         if age_h > 14:
             red.append(f"The Dropbox footage autopilot last logged {age_h:.0f} hours ago (it runs every 6 hours). Check that the scheduled task DekeDropboxAutopilot is enabled.")
-        recent_new = [l for l in lines[-8:] if "nothing new" not in l]
-        failed = [l for l in lines[-3:] if "RUN FAILED" in l or "ERROR" in l]
+        recent_new = [l for l in entries[-8:] if "nothing new" not in l and "ERROR" not in l and "RUN FAILED" not in l]
+        failed = [l for l in entries[-1:] if "RUN FAILED" in l or "ERROR" in l]
         if failed:
-            red.append("The Dropbox footage autopilot's last run failed: " + failed[0][:200] +
-                       " See engine/state/dropbox/autopilot-log.txt.")
+            offline = any("getaddrinfo" in l or "unreachable" in l for l in tail)
+            red.append("The Dropbox footage autopilot's last run failed"
+                       + (" because the internet was unreachable; the next run (every 6 hours) retries by itself. " if offline else ": ")
+                       + (tail[-1] if tail else failed[0])[:200] + " See engine/state/dropbox/autopilot-log.txt.")
         elif recent_new:
             amber.append("Deke's Dropbox had activity: " + recent_new[-1][:160])
     except Exception as e:
