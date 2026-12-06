@@ -49,6 +49,8 @@ def send(week):
         entry = {"id": item_id, "lane": it["lane"], "when": when.strftime("%a %b %d"),
                  "platforms": [PLATFORM_NAMES.get(r["platform"], r["platform"]) for r in rows],
                  "sourceNote": it.get("sourceNote", "")}
+        if it.get("needs_deke"):
+            entry["sourceNote"] = ("ONLY POSTS IF YOU TAP APPROVE (students can be heard). " + entry["sourceNote"]).strip()
         if it["lane"] == "reel":
             entry["title"] = it["copy"]["ytTitle"]
             entry["caption"] = it["copy"]["caption"]
@@ -77,7 +79,8 @@ def send(week):
     nl_item = newsletter.weekly_item(week)
     if nl_item:
         items.append(nl_item)
-    deadline = deadline_for(week)
+    # An extra batch (e.g. clips added mid-week) can carry its own deadline, intro and subject in batch.json.
+    deadline = datetime.datetime.fromisoformat(meta["deadline_override"]) if meta.get("deadline_override") else deadline_for(week)
     res = site_api("POST", "/api/content-review", {"week": site_week(week), "deadline": deadline.isoformat(), "items": items})
     url = res["url"]
     meta.update(status="awaiting_deke", review_url=url, sent_to_deke=now().isoformat(timespec="minutes"),
@@ -90,19 +93,21 @@ def send(week):
     body = (
         "<div style='font-family:system-ui,Arial;font-size:16px;max-width:560px;line-height:1.5'>"
         "<p>Hi Deke,</p>"
-        f"<p>Here is next week on your channels (week of {monday:%B %d}): {reels} videos and {texts} text posts, "
-        "all built from your own videos and words.</p>"
-        f"<p><a href='{html.escape(url)}' style='display:inline-block;background:#d97706;color:#fff;padding:12px 20px;"
-        "border-radius:6px;text-decoration:none;font-weight:600'>Review next week</a></p>"
+        + (f"<p>{html.escape(meta['intro'])}</p>" if meta.get("intro") else
+           f"<p>Here is next week on your channels (week of {monday:%B %d}): {reels} videos and {texts} text posts, "
+           "all built from your own videos and words.</p>")
+        + f"<p><a href='{html.escape(url)}' style='display:inline-block;background:#d97706;color:#fff;padding:12px 20px;"
+        f"border-radius:6px;text-decoration:none;font-weight:600'>{html.escape(meta.get('button') or 'Review next week')}</a></p>"
         "<p>Tap Approve or Skip on each one. It takes about three minutes, and it works on your phone. "
         "Anything you skip never posts, and you can add a note if you want more of something.</p>"
         + ("<p>Your newsletter, One Voice, is on the same page. It only goes out if you tap "
            "<b>Approve and send</b> on it.</p>" if nl_item else "")
-        + f"<p>If I don't hear back by {deadline.strftime('%A at %I %p').replace(' 0', ' ')}, "
-        + ("the posts go out as planned and the newsletter waits.</p>" if nl_item else "everything goes out as planned.</p>")
+        + (f"<p>{html.escape(meta['silence_line'])}</p>" if meta.get("silence_line") else
+           f"<p>If I don't hear back by {deadline.strftime('%A at %I %p').replace(' 0', ' ')}, "
+           + ("the posts go out as planned and the newsletter waits.</p>" if nl_item else "everything goes out as planned.</p>"))
         + "<p>Denis</p></div>"
     )
-    send_email(tag(f"Next week on your channels: {reels} videos, {texts} posts to approve"), body,
+    send_email(tag(meta.get("subject") or f"Next week on your channels: {reels} videos, {texts} posts to approve"), body,
                to=deke_inbox(), reply_to=CONFIG["alert_email"], bcc=CONFIG["alert_email"] if LIVE else None,
                sender=CONFIG["review_from"])
     print(f"SENT {week} to {deke_inbox()}: {url.split('?')[0]}")
@@ -127,17 +132,23 @@ def finalize(week, meta, answer):
     import batch
     decisions = (answer or {}).get("decisions") or {}
     skipped = [k for k, v in decisions.items() if v == "skip"]
+    bank = load_bank()
+    # needs_deke items (e.g. students on camera) only post on an explicit Approve; silence holds them back.
+    held = [i["id"] for i in bank["items"] if i["id"] in meta["items"] and i.get("needs_deke")
+            and i["id"] not in skipped and decisions.get(i["id"]) != "approve"]
     mpath = os.path.join(BATCHES, week, "manifest.json")
     manifest = json.load(open(mpath, encoding="utf-8"))
-    manifest["items"] = [r for r in manifest["items"] if r["engineItem"] not in skipped]
+    manifest["items"] = [r for r in manifest["items"] if r["engineItem"] not in skipped and r["engineItem"] not in held]
     json.dump(manifest, open(mpath, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    bank = load_bank()
     for it in bank["items"]:
         if it["id"] in skipped:
             it["status"] = "skipped_by_deke"
+        elif it["id"] in held:
+            it["status"] = "rendered"  # back in the bank, offered again on a later review page
+            it.pop("week", None)
     save_bank(bank)
-    meta["items"] = [i for i in meta["items"] if i not in skipped]
-    meta["deke_answer"] = {"skipped": skipped, "note": (answer or {}).get("note"),
+    meta["items"] = [i for i in meta["items"] if i not in skipped and i not in held]
+    meta["deke_answer"] = {"skipped": skipped, "held_no_approve": held, "note": (answer or {}).get("note"),
                            "submittedAt": (answer or {}).get("submittedAt"),
                            "silence_counted_as_yes": not decisions}
     _save_meta(week, meta)
@@ -162,13 +173,15 @@ def finalize(week, meta, answer):
     else:
         meta["status"] = "all_skipped"
         _save_meta(week, meta)
-    how = "Deke answered" if decisions else "No answer by the deadline, so everything went out"
+    how = ("Deke answered" if decisions else
+           "No answer by the deadline, so everything went out" + (" except the items that need his Approve" if held else ""))
     note = (answer or {}).get("note")
     lines = "".join(f"<li>{html.escape(r['local'])} . {r['platform']} . {html.escape(r['text'][:80])}</li>" for r in manifest["items"])
     verb = "scheduled" if LIVE else "would be scheduled (nothing was sent to Postiz)"
     send_email(tag(f"Deke week of {week}: {len(manifest['items'])} posts {'scheduled' if LIVE else 'would post'}, {len(skipped)} skipped"),
                f"<div style='font-family:system-ui,Arial'><p><b>{how}.</b></p>"
-               f"<p>{len(manifest['items'])} posts {verb}. Skipped by Deke: {', '.join(skipped) or 'none'}.</p><ul>{lines}</ul>"
+               f"<p>{len(manifest['items'])} posts {verb}. Skipped by Deke: {', '.join(skipped) or 'none'}."
+               + (f" Held back, need his Approve: {', '.join(held)}." if held else "") + f"</p><ul>{lines}</ul>"
                + (f"<p>Deke's note: <i>{html.escape(note)}</i></p>" if note else "")
                + (f"<p><b>Newsletter:</b> {html.escape(nl_line)}</p>" if nl_line else "") + "</div>")
     print(f"FINALIZED {week}: {len(manifest['items'])} posts, skipped {skipped}")

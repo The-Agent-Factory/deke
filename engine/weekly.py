@@ -136,17 +136,25 @@ def recent_topics():
 
 
 def pick_source(pool):
-    """Selection order: Deke's 8 newest YouTube uploads, then trip clips (most words first, so the long coaching
-    sessions come before short vlogs), then the YouTube back catalogue by views. Excluded clips never reach the pool."""
+    """Selection order (Denis, 2026-12-06: the footage Deke drops in Dropbox comes first): Deke's Dropbox clips,
+    newest upload first, then his 8 newest YouTube uploads, then the YouTube back catalogue by views.
+    Dropbox clips are already transcribed by the indexer, so mining them needs no download and no GPU.
+    Excluded clips never reach the pool."""
     skip = set(CONFIG.get("dropbox_exclude", []))
     pool = [v for v in pool if v.get("path") not in skip]
     if not pool:
         return None
+    mod = {}
+    if os.path.exists(DBX_INDEX):
+        mod = {f["key"]: f.get("modTime", "") for f in json.load(open(DBX_INDEX, encoding="utf-8"))["files"].values() if "key" in f}
 
     def order(v):
         if v.get("kind") == "dropbox":
-            return (1, -v.get("words", 0))
-        return (0, v["channel_rank"]) if v["channel_rank"] < 8 else (2, -v["views"])
+            # newest first: invert the ISO time so ascending sort puts the latest clip on top
+            when = mod.get(v["id"], "")
+            newest = "".join(chr(0x10FFFF - ord(c)) for c in when)
+            return (0, 0 if when else 1, newest, -v.get("words", 0))  # undated clips after dated ones
+        return (1, 0, "", v["channel_rank"]) if v["channel_rank"] < 8 else (2, 0, "", -v["views"])
     return sorted(pool, key=order)[0]
 
 
