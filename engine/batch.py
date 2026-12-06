@@ -16,6 +16,28 @@ import json, os, sys, subprocess, datetime, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONFIG, TZ, REPO, BATCHES, now, load_bank, save_bank, send_email
 
+
+def taken_slots():
+    """(integration id, local date) pairs that already hold a Deke post in Postiz. A week is planned around them so
+    one channel never gets two posts on the same day (hand-planned packs and Mo promos share these days).
+    A failed read stops the plan: better no week than a doubled one."""
+    from common import deke_posts
+    taken = set()
+    for p in deke_posts(days_back=0, days_ahead=70):
+        when = datetime.datetime.fromisoformat(p["publishDate"].replace("Z", "+00:00")).astimezone(TZ)
+        taken.add(((p.get("integration") or {}).get("id"), when.date().isoformat()))
+    # Batches still waiting on Deke (or on a retry) are not in Postiz yet but their days are spoken for.
+    for wk in os.listdir(BATCHES):
+        mp, bp = os.path.join(BATCHES, wk, "manifest.json"), os.path.join(BATCHES, wk, "batch.json")
+        if not (os.path.exists(mp) and os.path.exists(bp)):
+            continue
+        if json.load(open(bp, encoding="utf-8")).get("status") not in ("awaiting_deke", "awaiting_go", "send_failed"):
+            continue
+        for r in json.load(open(mp, encoding="utf-8"))["items"]:
+            when = datetime.datetime.fromisoformat(r["scheduledAtISO"].replace("Z", "+00:00")).astimezone(TZ)
+            taken.add((r["integrationId"], when.date().isoformat()))
+    return taken
+
 PUBLISHER = os.path.join(REPO, "scripts", "postiz-publish.mjs")
 
 
@@ -118,12 +140,22 @@ def plan(week, auto):
     if os.path.exists(os.path.join(folder, "batch.json")):
         die(f"week {week} is already planned; release it first")
     bank = load_bank()
+    try:
+        taken = taken_slots()
+    except Exception as e:
+        die(f"could not read Postiz to check for posts already on these days, nothing planned: {e}")
     chosen, rows, short = [], [], []
     for lane in ("reel", "text"):
         for slot in CONFIG["slots"][lane]:
             when, _ = slot_time(monday, slot["day"], slot["posts"][0][1])
             if when < now() + datetime.timedelta(hours=3):
                 continue  # never schedule into the past or the next 3 hours
+            day = when.date().isoformat()
+            free = [pp for pp in slot["posts"] if (CONFIG["postiz_channels"][pp[0]], day) not in taken]
+            if not free:
+                short.append(f"{lane} slot {when:%a %b %d} already has posts")
+                continue
+            slot = dict(slot, posts=free)
             pool = sorted([i for i in bank["items"] if eligible(i, lane, when)],
                           key=lambda i: (-(i.get("priority") or 0), i.get("notAfter") or "9999", i["id"]))
             if not pool:
@@ -135,7 +167,7 @@ def plan(week, auto):
             chosen.append((slot, item))
             rows += manifest_rows(item, slot["posts"], monday, slot["day"])
     if not rows:
-        die("the bank has nothing eligible for this week (see engine/state/status.json)")
+        die("nothing to plan this week: " + ("; ".join(short) if short else "the bank has nothing eligible (see engine/state/status.json)"))
     os.makedirs(folder, exist_ok=True)
     manifest = os.path.join(folder, "manifest.json")
     json.dump({"packDate": week, "items": rows}, open(manifest, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

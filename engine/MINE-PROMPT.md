@@ -37,6 +37,11 @@ command, and stop.
 
 Aim for 4 to 6 reels and 3 to 4 text posts from one video.
 
+No doubling up (Denis, 2026-12-06): a text post must make a point that none of your reels from this video makes.
+Never write a text version of a reel, and never a text that sums up the reels ("four things", "five things they get
+right"). Both go to Facebook, so followers would see the same idea twice. If a video only holds as many ideas as
+reels, write fewer text posts, or none.
+
 A good reel is ONE idea Deke states clearly, 15 to 45 seconds, that a stranger scrolling understands
 with no context. It opens on a strong line: a surprising claim, a number, a "stop doing X". It ends on a
 complete sentence. You may join up to 3 segments from the same video when that tightens the idea, but
