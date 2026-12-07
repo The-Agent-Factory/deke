@@ -117,6 +117,7 @@ footer{max-width:1180px;margin:48px auto 0;color:var(--ink3);font-size:.85rem}
   <p class="sub">Tap Yes or Change on each one. If you tap Change, write what you'd like instead. Then press Copy and paste it to me on WhatsApp.</p>
   <div class="ok" id="ok"></div>
   <p><button type="button" class="main" id="copy">Copy my answers</button> <span id="copied" role="status" class="sub"></span></p>
+  <textarea id="out" readonly aria-label="Your answers, ready to copy"></textarea>
 </section>
 
 <footer>Private page for Deke Sharon. Member names are first names from their own join answers. Prepared by Denis, Dec 2026.</footer>
@@ -167,6 +168,10 @@ for(const el of document.querySelectorAll('.item')){const id=el.dataset.id,y=el.
  t.addEventListener('input',()=>{st[id]={a:'change',n:t.value};save()});paint()}
 document.getElementById('copy').addEventListener('click',async()=>{const s=document.getElementById('copied');
  const txt='Total Vocal plan, my answers:\n'+items.map(([id,h])=>{const v=st[id];return '- '+h+': '+(!v?'not answered':v.a==='yes'?'YES':'CHANGE: '+(v.n||'(no note)'))}).join('\n');
- try{await navigator.clipboard.writeText(txt);s.textContent='Copied. Paste it to Denis on WhatsApp.'}catch(e){s.textContent='Copy was blocked. Here it is to copy by hand: '+txt}});
+ const box=document.getElementById('out');box.value=txt;
+ try{await navigator.clipboard.writeText(txt);box.classList.remove('show');s.textContent='Copied. Paste it to Denis on WhatsApp.';return}catch(e){}
+ box.classList.add('show');box.focus();box.select();box.setSelectionRange(0,txt.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ s.textContent=ok?'Copied. Paste it to Denis on WhatsApp.':'Your answers are in the box below. Press and hold, Select all, Copy, then paste to Denis.'});
 }</script>
 </body></html>
