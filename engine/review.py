@@ -150,11 +150,13 @@ def finalize(week, meta, answer):
     meta["items"] = [i for i in meta["items"] if i not in skipped and i not in held]
     meta["deke_answer"] = {"skipped": skipped, "held_no_approve": held, "note": (answer or {}).get("note"),
                            "submittedAt": (answer or {}).get("submittedAt"),
-                           "silence_counted_as_yes": not decisions}
+                           "silence_counted_as_yes": not decisions,
+                           "partial_answer": bool((answer or {}).get("draft"))}
     _save_meta(week, meta)
     try:
         import newsletter
-        nl_line = newsletter.schedule_for_week(week, decisions.get("newsletter"))
+        # The newsletter goes out only on an Approve he sent (a saved tap alone never mails subscribers).
+        nl_line = newsletter.schedule_for_week(week, decisions.get("newsletter") if (answer or {}).get("submittedAt") else None)
     except Exception as e:
         nl_line = f"One Voice scheduling FAILED: {e}"
     if nl_line:
@@ -173,7 +175,9 @@ def finalize(week, meta, answer):
     else:
         meta["status"] = "all_skipped"
         _save_meta(week, meta)
-    how = ("Deke answered" if decisions else
+    partial = bool((answer or {}).get("draft"))
+    how = ("Deke did not press Send; the posts he tapped Skip on were held back, the rest went out as planned"
+           if partial else "Deke answered" if decisions else
            "No answer by the deadline, so everything went out" + (" except the items that need his Approve" if held else ""))
     note = (answer or {}).get("note")
     lines = "".join(f"<li>{html.escape(r['local'])} . {r['platform']} . {html.escape(r['text'][:80])}</li>" for r in manifest["items"])
@@ -217,9 +221,20 @@ def tick(force_remind=False, force_finalize=False):
             answer = site_api("GET", f"/api/content-review?week={site_week(week)}")
             deadline = datetime.datetime.fromisoformat(meta["deadline"])
             if answer.get("submittedAt"):
+                # A Skip tapped after Send (saved, not re-sent) still holds that post back; a later
+                # Approve does not count until he presses Send again.
+                if (answer.get("savedAt") or "") > answer["submittedAt"]:
+                    late = {k: v for k, v in (answer.get("draftDecisions") or {}).items() if v == "skip"}
+                    answer = {**answer, "decisions": {**(answer.get("decisions") or {}), **late}}
                 finalize(week, meta, answer)
             elif now() >= deadline or force_finalize:
-                finalize(week, meta, None)
+                # Taps saved as he went but never sent (draft): only his Skips count, because a skip can only
+                # hold a post back. A draft Approve never posts anything (Denis's bcc'd copy shares the link),
+                # and the newsletter never comes from a draft. Unanswered posts follow silence-is-yes.
+                draft = answer.get("draftDecisions") or {}
+                skips = {k: v for k, v in draft.items() if v == "skip" and k != "newsletter"}
+                partial = {"decisions": skips, "note": answer.get("draftNote"), "submittedAt": None, "draft": True}
+                finalize(week, meta, partial if (skips or answer.get("draftNote")) else None)
             elif (now() >= deadline - datetime.timedelta(hours=14) or force_remind) and not meta.get("reminded"):
                 _remind(week, meta)
         except SystemExit as e:

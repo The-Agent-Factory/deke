@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Decision, ReviewItem } from '@/lib/content-review'
 
@@ -13,13 +13,82 @@ type Props = {
   initialDecisions: Record<string, Decision> | null
   initialNote: string | null
   submittedAt: string | null
+  /** When the engine posted this page; sent with every save so an outdated tab cannot overwrite a re-post. */
+  createdAt?: string
 }
 
-export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDecisions, initialNote, submittedAt }: Props) {
+export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDecisions, initialNote, submittedAt, createdAt }: Props) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>(initialDecisions ?? {})
   const [note, setNote] = useState(initialNote ?? '')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>(submittedAt ? 'sent' : 'idle')
   const [error, setError] = useState('')
+  const [sentOnce, setSentOnce] = useState(Boolean(submittedAt))
+  // Every tap is saved straight away (final: false), so a half-done review is never lost.
+  const [autosave, setAutosave] = useState<'idle' | 'saving' | 'saved' | 'error' | 'stale'>('idle')
+  const dirty = useRef(false)
+  const pending = useRef<{ decisions: Record<string, Decision>; note: string } | null>(null)
+  const inFlight = useRef<Promise<void> | null>(null)
+  const noteRef = useRef(note)
+  noteRef.current = note
+  const decisionsRef = useRef(decisions)
+  decisionsRef.current = decisions
+
+  const post = (payload: { decisions: Record<string, Decision>; note: string }, final: boolean, keepalive = false) =>
+    fetch(`/api/content-review/${week}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // seq = when this save was made; the server drops a draft save older than one it already has.
+      body: JSON.stringify({ token, ...payload, final, createdAt, seq: Date.now() }),
+      keepalive,
+    })
+
+  const flush = () => {
+    if (inFlight.current) return inFlight.current
+    inFlight.current = (async () => {
+      let result: 'saved' | 'error' | 'stale' = 'saved'
+      while (pending.current) {
+        const payload = pending.current
+        pending.current = null
+        setAutosave('saving')
+        try {
+          const res = await post(payload, false, true)
+          result = res.ok ? 'saved' : res.status === 409 ? 'stale' : 'error'
+        } catch {
+          result = 'error'
+        }
+      }
+      inFlight.current = null
+      setAutosave(result)
+    })()
+    return inFlight.current
+  }
+
+  // Closing the tab on a phone often skips blur: send the latest note and taps on the way out.
+  useEffect(() => {
+    const out = () => {
+      if (!dirty.current && noteRef.current === (initialNote ?? '')) return
+      void post({ decisions: decisionsRef.current, note: noteRef.current }, false, true)
+    }
+    window.addEventListener('pagehide', out)
+    return () => window.removeEventListener('pagehide', out)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const saveSoon = (d: Record<string, Decision>, n: string) => {
+    pending.current = { decisions: d, note: n }
+    void flush()
+  }
+
+  // Send waits for any tap still saving, so the two never overwrite each other.
+  const settle = async () => {
+    while (inFlight.current) await inFlight.current
+  }
+
+  useEffect(() => {
+    if (!dirty.current) return
+    saveSoon(decisions, note)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [decisions])
 
   const answered = items.filter((i) => decisions[i.id]).length
   const allAnswered = answered === items.length
@@ -27,27 +96,28 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
   const postsLeft = items.some((i) => i.lane !== 'newsletter' && !decisions[i.id])
 
   const choose = (id: string, d: Decision) => {
+    dirty.current = true
     setDecisions((prev) => ({ ...prev, [id]: d }))
     if (state === 'sent') setState('idle')
   }
 
-  const approveRest = () =>
+  const approveRest = () => {
+    dirty.current = true
     setDecisions((prev) => ({
       ...prev,
       ...Object.fromEntries(items.filter((i) => i.lane !== 'newsletter' && !prev[i.id]).map((i) => [i.id, 'approve' as const])),
     }))
+  }
 
   const send = async () => {
     setState('sending')
     setError('')
     try {
-      const res = await fetch(`/api/content-review/${week}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, decisions, note }),
-      })
+      await settle()
+      const res = await post({ decisions, note }, true)
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || `Could not save (${res.status})`)
+      setSentOnce(true)
       setState('sent')
     } catch (e) {
       setState('error')
@@ -102,7 +172,8 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
                   </details>
                 ) : null}
                 <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                  This one only goes out if you tap Approve. If you tap Hold, or don&apos;t answer, it waits.
+                  This one only goes out if you tap Approve and then Send my answers. If you tap Hold, or
+                  don&apos;t send, it waits.
                 </p>
               </>
             ) : (
@@ -113,6 +184,7 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
               <button
                 type="button"
                 onClick={() => choose(item.id, 'approve')}
+                disabled={state === 'sending'}
                 aria-pressed={d === 'approve'}
                 className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold ${d === 'approve' ? 'bg-emerald-600 text-white' : 'border border-emerald-600 text-emerald-700'}`}
               >
@@ -121,6 +193,7 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
               <button
                 type="button"
                 onClick={() => choose(item.id, 'skip')}
+                disabled={state === 'sending'}
                 aria-pressed={d === 'skip'}
                 className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold ${d === 'skip' ? 'bg-neutral-700 text-white' : 'border border-neutral-400 text-neutral-700'}`}
               >
@@ -136,7 +209,16 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
         <textarea
           id="review-note"
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            setNote(e.target.value)
+            if (state === 'sent') setState('idle')
+          }}
+          onBlur={() => {
+            if (note !== (initialNote ?? '') || dirty.current) {
+              dirty.current = true
+              saveSoon(decisions, note)
+            }
+          }}
           rows={3}
           className="rounded-md border border-neutral-300 p-3"
           placeholder="More like number 2, please."
@@ -159,6 +241,7 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
         </button>
         <span className="text-sm text-neutral-600">
           {answered} of {items.length} answered
+          {autosave === 'saving' ? ' . saving...' : autosave === 'saved' ? ' . saved as you go' : ''}
         </span>
       </div>
       {state === 'sent' ? (
@@ -167,6 +250,24 @@ export function ReviewForm({ week, token, items, newsletterHtml = {}, initialDec
         </p>
       ) : null}
       {state === 'error' ? <p className="rounded-md bg-red-50 p-3 text-red-700">{error}</p> : null}
+      {autosave === 'saved' && state !== 'sent' && !allAnswered ? (
+        <p className="text-sm text-neutral-600">
+          Your answers so far are saved. You can stop and come back to this link any time.
+        </p>
+      ) : null}
+      {sentOnce && state !== 'sent' && state !== 'sending' ? (
+        <p className="rounded-md bg-amber-50 p-3 text-amber-900">
+          You changed something after sending. Press Send my answers again so Denis gets the change.
+        </p>
+      ) : null}
+      {autosave === 'stale' ? (
+        <p className="rounded-md bg-amber-50 p-3 text-amber-900">
+          This page was updated since you opened it. Reload it to see the latest posts before answering.
+        </p>
+      ) : null}
+      {autosave === 'error' ? (
+        <p className="rounded-md bg-red-50 p-3 text-red-700">Your last tap did not save. Check the connection and tap again.</p>
+      ) : null}
     </div>
   )
 }

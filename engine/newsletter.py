@@ -185,6 +185,11 @@ def finalize(path):
         return f"nothing to do ({st.get('status')})"
     answer = site_api("GET", f"/api/content-review?week={st['key']}")
     decision = (answer.get("decisions") or {}).get("newsletter")
+    # The review page saves every tap as a draft (2026-12-07). Only a sent answer can approve; a Hold
+    # tapped after sending still holds (holding is always the safe side).
+    late_hold = (answer.get("draftDecisions") or {}).get("newsletter") == "skip"
+    if answer.get("submittedAt") and (answer.get("savedAt") or "") > answer["submittedAt"] and late_hold:
+        decision = "skip"
     deadline = datetime.datetime.fromisoformat(st["deadline"])
     if not decision and now() < deadline:
         return "waiting for Deke"

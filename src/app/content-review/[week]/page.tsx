@@ -83,7 +83,7 @@ export default async function ContentReviewPage({
           </p>
           <p className="mt-2 text-sm text-neutral-500">
             If there is no answer by {deadline}, everything here goes out as planned
-            {hasNewsletter ? ', except the newsletter: it only goes out if you tap Approve on it' : ''}.
+            {hasNewsletter ? ', except the newsletter: it only goes out if you tap Approve on it and send your answers' : ''}.
           </p>
         </>
       )}
@@ -92,9 +92,15 @@ export default async function ContentReviewPage({
         token={t}
         newsletterHtml={newsletterHtml}
         items={review.items}
-        initialDecisions={review.decisions}
-        initialNote={review.note}
+        initialDecisions={{
+          ...(review.decisions ?? {}),
+          // His saved taps come back when he reopens the link, except the newsletter: it must be tapped
+          // in person on every visit, never pre-filled from a draft (Denis's copy shares the link).
+          ...Object.fromEntries(Object.entries(review.draftDecisions ?? {}).filter(([id]) => id !== 'newsletter')),
+        }}
+        initialNote={review.draftNote ?? review.note}
         submittedAt={review.submittedAt}
+        createdAt={review.createdAt}
       />
     </main>
   )

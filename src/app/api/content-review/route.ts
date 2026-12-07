@@ -16,7 +16,8 @@ import { validateDraft } from '@/lib/newsletter/one-voice'
  * POST /api/content-review   { week, deadline, items[] }  -> { url }
  *   Creates or replaces next week's plan. Refuses to replace a plan Deke has
  *   already answered unless force:true.
- * GET  /api/content-review?week=YYYY-MM-DD                -> { decisions, note, submittedAt }
+ * GET  /api/content-review?week=YYYY-MM-DD                -> { decisions, note, submittedAt, savedAt }
+ *      + draftDecisions, draftNote = taps saved as he went (a draft; only decisions + submittedAt were sent)
  */
 
 export async function POST(request: NextRequest) {
@@ -43,6 +44,19 @@ export async function POST(request: NextRequest) {
   if (existing?.submittedAt && !body.force) {
     return NextResponse.json({ error: 'Deke already answered this week; pass force:true to replace' }, { status: 409 })
   }
+  // Taps Deke saved as he went (not yet sent) survive a re-post, but only for posts that did not change,
+  // so an answer never carries over to a different video or caption. force wipes everything (the
+  // stand-alone newsletter relies on that so a tap on Denis's preview copy never counts).
+  const before = new Map((existing?.items ?? []).map((i) => [i.id, JSON.stringify(i)]))
+  const kept =
+    existing?.draftDecisions && !body.force
+      ? Object.fromEntries(
+          Object.entries(existing.draftDecisions).filter(([id]) =>
+            body.items!.some((i) => i.id === id && before.get(id) === JSON.stringify(i)),
+          ),
+        )
+      : {}
+  const keep = Object.keys(kept).length > 0
   const review: Review = {
     week: body.week,
     token: existing?.token ?? newToken(),
@@ -53,6 +67,9 @@ export async function POST(request: NextRequest) {
     decisions: null,
     note: null,
     submittedAt: null,
+    draftDecisions: keep ? kept : null,
+    draftNote: keep ? existing!.draftNote ?? null : null,
+    savedAt: keep ? existing!.savedAt ?? null : null,
   }
   await saveReview(review)
   const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://dekesharon.com'
@@ -69,5 +86,12 @@ export async function GET(request: NextRequest) {
   }
   const review = await getReview(week)
   if (!review) return NextResponse.json({ error: 'No plan for that week' }, { status: 404 })
-  return NextResponse.json({ decisions: review.decisions, note: review.note, submittedAt: review.submittedAt })
+  return NextResponse.json({
+    decisions: review.decisions,
+    note: review.note,
+    submittedAt: review.submittedAt,
+    draftDecisions: review.draftDecisions ?? null,
+    draftNote: review.draftNote ?? null,
+    savedAt: review.savedAt ?? null,
+  })
 }
