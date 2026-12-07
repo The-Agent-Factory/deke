@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Total Vocal: the new plan</title>
+<meta name="claude:search" content="An approval page for the founder of an a cappella online community, retooled to attract contemporary a cappella and choral singers: the member style mix over time, a classroom layout shown as tiles, a weekly routine of answering members' questions from every style, invitations at his live events, and a 15-week calendar that lightens on travel weeks. Yes and Change buttons with Copy my answers. Navy and gold.">
+<style>
+/* VOICE: warm and plain, from Denis to Deke; his ask leads, the data backs it, the plan answers it.
+   IDEA: a concert programme with a wider repertoire: who is in the hall, then the running order and season.
+   PICTURE: two stacked bars of the style mix (before Dec 3, Dec 3 to 7), then classroom tiles and a season table.
+   COLOUR and TYPE: Deke's light brand: warm white, navy band, gold; Georgia heads, Inter body.
+   LAYOUT: navy band with the mix, then five numbered sections and the approval box. */
+:root{color-scheme:light;--bg:oklch(0.965 0.005 80);--navy:oklch(0.18 0.03 260);--ink:oklch(0.18 0.03 260);--ink2:oklch(0.18 0.03 260 / .74);--ink3:oklch(0.18 0.03 260 / .56);--gold:oklch(0.78 0.14 75);--goldT:oklch(0.50 0.12 70);--line:oklch(0.18 0.03 260 / .12);--busy:oklch(0.93 0.04 60);--off:oklch(0.94 0.01 260);
+--c1:oklch(0.78 0.14 75);--c2:oklch(0.70 0.12 200);--c3:oklch(0.72 0.11 150);--c4:oklch(0.80 0.02 260)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in,section{max-width:1180px;margin:0 auto}
+.k{font-weight:600;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--goldT)}
+header .k{color:var(--gold)}
+h1{font:600 clamp(1.8rem,4.2vw,2.8rem)/1.08 Georgia,"Times New Roman",serif;margin:8px 0 12px;max-width:24ch;text-wrap:balance}
+header p{margin:0 0 12px;max-width:68ch;color:rgba(255,255,255,.84)}
+.mix{margin-top:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px}
+.mix h3{margin:0 0 12px;font:600 1.05rem Georgia,serif}
+.mrow{margin:0 0 14px}.mrow .lab{font-size:.88rem;color:rgba(255,255,255,.88);margin-bottom:5px}
+.stackbar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.1)}
+.stackbar i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:rgba(255,255,255,.85)}
+.keys b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mix small{display:block;color:rgba(255,255,255,.6);font-size:.8rem;margin-top:10px}
+.pct{font:600 .82rem ui-monospace,Consolas,monospace;color:#fff;padding-left:6px;line-height:26px;white-space:nowrap;overflow:hidden}
+main{padding:8px max(5vw,16px) 64px}
+section{padding-top:44px}
+h2{font:600 clamp(1.4rem,2.6vw,1.9rem)/1.15 Georgia,serif;margin:6px 0 8px;text-wrap:balance}
+.sub{margin:0 0 20px;color:var(--ink2);max-width:72ch}
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.lever{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.lever h3{margin:0 0 6px;font:600 1.05rem Georgia,serif}.lever p{margin:0;color:var(--ink2);font-size:.93rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px oklch(0.18 0.03 260 / .06);display:flex;flex-direction:column}
+.cover{aspect-ratio:16/8;background:linear-gradient(135deg,var(--navy),oklch(0.30 0.05 255));display:grid;place-items:center;position:relative}
+.cover svg{width:54px;height:54px;color:var(--gold)}
+.cover b{position:absolute;left:14px;bottom:10px;color:#fff;font:600 .78rem Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.tile .body{padding:14px 16px 16px;flex:1}
+.tile h3{margin:0 0 6px;font:600 1.08rem/1.3 Georgia,serif}
+.tile p{margin:0 0 8px;color:var(--ink2);font-size:.93rem}
+.tile ul{margin:0;padding-left:1.1em;color:var(--ink2);font-size:.88rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--busy);color:var(--goldT);margin-top:8px}
+.tag.new{background:oklch(0.92 0.05 150);color:oklch(0.40 0.09 150)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.day{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.day h4{margin:0 0 4px;font:600 .8rem Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldT)}
+.day p{margin:0;font-size:.92rem;color:var(--ink2)}
+.day.you{border:2px solid var(--gold)}
+.day .who{display:block;font-size:.78rem;color:var(--ink3);margin-top:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.rule{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rule h3{margin:0 0 4px;font:600 1rem Georgia,serif}.rule p{margin:0;color:var(--ink2);font-size:.92rem}
+.rule .m{font:600 .9rem ui-monospace,Consolas,monospace;color:var(--goldT)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--line)}
+th{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--goldT);background:oklch(0.98 0.01 80)}
+td.n{font:600 .88rem ui-monospace,Consolas,monospace;white-space:nowrap}
+td.d{white-space:nowrap;font-weight:600}
+tr.busy td{background:var(--busy)}tr.off td{background:var(--off)}tr.live td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--ink2);margin:10px 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.q{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.qc{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:14px 16px}
+.qc .st{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--goldT)}
+.qc p{margin:4px 0 6px;font:1rem/1.45 Georgia,serif}.qc span{font-size:.84rem;color:var(--ink3)}
+.ok{display:grid;gap:14px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.item h3{margin:0 0 4px;font:600 1.02rem Georgia,serif}.item p{margin:0 0 10px;color:var(--ink2);font-size:.92rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 .95rem Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true].y{background:oklch(0.45 0.09 150);color:#fff;border-color:transparent}
+button[aria-pressed=true].c{background:var(--goldT);color:#fff;border-color:transparent}
+button.main{background:var(--navy);color:#fff;border:0}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+textarea{width:100%;font:16px/1.5 Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;min-height:70px;display:none}
+textarea.show{display:block}
+footer{max-width:1180px;margin:48px auto 0;color:var(--ink3);font-size:.85rem}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--goldT);font-size:.76rem}.stack td:empty{display:none}}
+</style></head><body>
+
+<header><div class="in">
+  <div class="k">For Deke · Total Vocal · from Denis · Dec 2026 · version 2</div>
+  <h1>A wider room: more contemporary a cappella, more choral</h1>
+  <p>You asked for a plan that brings in a wider variety of styles. You're right to watch this. Up to Dec 3, about one member in three came from contemporary a cappella or choral singing. Of the 136 people who joined Dec 3 to 7, after the Mo Field live was announced and the SingUnited news went out, it was about one in ten: most were barbershop. Barbershoppers stay very welcome. This version makes sure the rest of a cappella hears about Total Vocal too.</p>
+  <p>Your part stays small: about 15 minutes in a normal week, less on the road, nothing required on holidays, and one live a month.</p>
+  <div class="mix">
+    <h3>What members sing, from their join answers</h3>
+    <div id="mix"></div>
+    <div class="keys"><span><b style="background:var(--c1)"></b>Barbershop</span><span><b style="background:var(--c2)"></b>Contemporary a cappella</span><span><b style="background:var(--c3)"></b>Choral: school, community, church</span><span><b style="background:var(--c4)"></b>Other or didn't say</span></div>
+    <small>Anyone who mentions barbershop counts as barbershop, even if they also sing in a choir or a pop group. 606 of the 614 members answered.</small>
+  </div>
+</div></header>
+
+<main>
+<section id="levers">
+  <div class="k">1 · What changes</div>
+  <h2>Five changes that steer who joins</h2>
+  <p class="sub">Who joins depends on where people hear about Total Vocal. The SingUnited news and the Mo live reached barbershop circles, and those circles came. These five steer it the other way.</p>
+  <div class="levers" id="lv"></div>
+</section>
+
+<section id="classroom">
+  <div class="k">2 · The classroom</div>
+  <h2>Six shelves that speak to every kind of group</h2>
+  <p class="sub">Nothing gets deleted. The shelves are named for the member's problem, and every description names pop groups, choirs, school ensembles and quartets together, so no style reads as the default.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="week">
+  <div class="k">3 · A normal week</div>
+  <h2>What members see each day, and the one bit that's yours</h2>
+  <p class="sub">The gold boxes are you. Everything else is run by me and the team.</p>
+  <div class="week" id="days"></div>
+  <div class="rules" id="rules"></div>
+</section>
+
+<section id="season">
+  <div class="k">4 · The season, built around your calendar</div>
+  <h2>15 weeks, lighter whenever you travel</h2>
+  <p class="sub">Your engagements come from the Events page on dekesharon.com, and almost every one is a school, college or contemporary event. Each week's theme and questions match where you'll be. Travel days around each event aren't listed there, so tell me if a week is heavier than it looks.</p>
+  <div class="legend"><span><i style="background:#fff"></i>Normal week</span><span><i style="background:var(--busy)"></i>On the road</span><span><i style="background:var(--off)"></i>Holiday</span><span><i style="background:#fff;box-shadow:inset 4px 0 0 var(--gold)"></i>Live week</span></div>
+  <table class="stack"><thead><tr><th>Week of</th><th>Your calendar</th><th>Theme</th><th>Your part</th><th>Time</th></tr></thead><tbody id="cal"></tbody></table>
+</section>
+
+<section id="first">
+  <div class="k">5 · Your first Monday, Dec 14</div>
+  <h2>Three real questions, three different worlds</h2>
+  <p class="sub">Answer each one as a 2-minute voice memo or phone video, wherever you are. I post it in Skool, tag the person, and ask who else has the same problem. Skip any you don't like and I'll send another.</p>
+  <div class="q" id="qs"></div>
+</section>
+
+<section id="approve">
+  <div class="k">Your OK</div>
+  <h2>Six yeses and we start Monday, Dec 14</h2>
+  <p class="sub">Tap Yes or Change on each one. If you tap Change, write what you'd like instead. Then press Copy and paste it to me on WhatsApp.</p>
+  <div class="ok" id="ok"></div>
+  <p><button type="button" class="main" id="copy">Copy my answers</button> <span id="copied" role="status" class="sub"></span></p>
+  <textarea id="out" readonly aria-label="Your answers, ready to copy"></textarea>
+</section>
+
+<footer>Private page for Deke Sharon. Member names are first names from their own join answers. Prepared by Denis, Dec 2026.</footer>
+</main>
+
+<script>{
+const mix=[["Joined up to Dec 3 (470 members)",[45,15,19,21]],["Joined Dec 3 to 7 (136 members)",[78,4,6,12]]];
+const cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+document.getElementById('mix').innerHTML=mix.map(([l,v])=>`<div class="mrow"><div class="lab">${l}</div><div class="stackbar" role="img" aria-label="${l}: barbershop ${v[0]}%, contemporary ${v[1]}%, choral ${v[2]}%, other ${v[3]}%">${v.map((p,i)=>`<i style="width:${p}%;background:${cols[i]}" title="${p}%"><span class="pct" style="color:${i==3?'#1d2a3a':'#0d1b2a'}">${p>=8?p+'%':''}</span></i>`).join('')}</div><div class="lab" style="margin-top:5px">Barbershop ${v[0]}% · contemporary ${v[1]}% · choral ${v[2]}% · other ${v[3]}%</div></div>`).join('');
+const lv=[["Invite the room at your events","9 of your 10 events between Jan 8 and Mar 13 are schools, colleges and contemporary festivals. At the end of each, you show one slide: a QR code and a free arrangement from that day. I make the slide. About 30 seconds of your time."],["One question from each world","Each Monday: one contemporary a cappella question, one choral question, one open. Barbershop questions keep their place in the open slot, alongside everyone else."],["Guests who bring new circles","Guests bring their own audiences. Rasmus did in November, and the Mo announcement did this week. Feb and Mar guests come from contemporary and choral worlds, and you pick the names."],["A join question that shows the mix","Change the third join question to: what do you sing (contemporary a cappella, choir, barbershop, jazz, solo, other)? Then I show you the mix every month."],["Social posts aimed wider","The weekly clips lean into contemporary and choral topics and hashtags (vocal percussion, pop arranging, school a cappella). Barbershop promos stay inside Skool."]];
+document.getElementById('lv').innerHTML=lv.map(([h,p])=>`<div class="lever"><h3>${h}</h3><p>${p}</p></div>`).join('');
+const ic={voice:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',group:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M10 20c0-3 3-5 6-5s6 2 6 5"/>',pen:'<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>',lib:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',live:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z"/>',start:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+const tiles=[
+ ["start","Start Here","Start here","Welcome video, your first free arrangement, and one question in the welcome thread: what do you sing, and with whom?",["Welcome video (exists)","Start Here arrangement (exists)"],0],
+ ["voice","Your voice","Your voice","Range, breath, pitch, tone, mic technique, vocal percussion, the ageing voice. The biggest single need in the join answers.",["Your Monday answers on singing","Too Many Notes videos on technique"],1],
+ ["group","Your group","Your group","For pop groups, choirs, school ensembles and quartets: warm-ups, blend, tuning, rehearsals, starting and growing a group.",["Editable MusicXML warm-ups (exists)","Rehearsal and leading videos","Your Monday answers for leaders"],1],
+ ["pen","Arranging","Arranging","From a first pop chart to six-part writing, choral voicings and adapting songs for any group.",["Score Analysis and Inside the Tracks replays (exist)","Your answers on arranging"],1],
+ ["lib","Music library","Music library","Your 143 arrangements plus public-domain classics, tagged by style (pop, jazz, choral, holiday, barbershop) and by voicing (SATB, SSA, SSAA, TTBB, SAB, small group).",["143 arrangements (exist, new tags)","Your pick of the month, rotating styles"],1],
+ ["live","Lives and replays","Lives and replays","Monthly live with you, plus every replay: Screen Tales, Book Club, interviews with Rasmus, Bill, Mo.",["All past replays (exist)","Monthly live: member coaching or a guest"],0]];
+document.getElementById('tiles').innerHTML=tiles.map(([k,c,t,d,l,n])=>`<article class="tile"><div class="cover">${svg(k)}<b>${c}</b></div><div class="body"><h3>${t}</h3><p>${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><span class="tag ${n?'new':''}">${n?'New shelf':'Same shelf, tidied'}</span></div></article>`).join('');
+const days=[["Friday before","I send you 5 member questions by WhatsApp, from different styles.","Denis",0],["Monday","You answer 3 by voice memo or phone video, 2 minutes each, from anywhere: one contemporary, one choral, one open.","You, about 10 min",1],["Mon to Wed","One answer goes up each day, tagging the member, filed on its shelf.","Team",0],["Tuesday","Welcome thread: new members greeted by name with their own join answer.","Team",0],["Wednesday","I send you 3 posts where one line from you matters. You reply.","You, about 5 min",1],["Thursday","Find your people: threads by region and by style (pop groups, choirs, school groups, quartets).","Team",0],["Friday","Member spotlight, rotating styles, with their OK.","Team",0]];
+document.getElementById('days').innerHTML=days.map(([d,p,w,y])=>`<div class="day ${y?'you':''}"><h4>${d}</h4><p>${p}</p><span class="who">${w}</span></div>`).join('');
+const rules=[["Normal week","3 answers on Monday, 3 one-line replies on Wednesday.","about 15 min"],["On the road","1 answer, sent whenever suits you. No replies. Show the invite slide at your event.","about 5 min"],["Live week","2 answers instead of 3, plus the live (Tuesday, 2 PM Eastern).","about 70 min"],["Holiday","Nothing required. One optional answer if you feel like it. The team keeps the community warm.","0 to 5 min"]];
+document.getElementById('rules').innerHTML=rules.map(([h,p,m])=>`<div class="rule"><h3>${h}</h3><p>${p}</p><p class="m">${m}</p></div>`).join('');
+const cal=[
+ ["Dec 7","","Live with Mo Field, Tue Dec 8, 2 PM ET (already set)","Welcome everyone who joined this week","The Mo live, and your OK on this page","60 min"],
+ ["Dec 14","","Nothing listed","Starting and leading a group, any style","3 answers: Hannah, Amy, Leila. Plus 3 replies","15 min"],
+ ["Dec 21","off","Holidays","Singing for a lifetime","Optional: Tom, 91, singing past 100","0 to 5 min"],
+ ["Dec 28","off","Holidays","Your 2027 singing goal (members post)","Nothing","0"],
+ ["Jan 4","busy","PMEA Philadelphia workshops, Jan 8 to 9","Music educators: students who learn by ear","1 answer: Michael. Invite slide at PMEA","5 min"],
+ ["Jan 11","live","Nothing listed","Live: member coaching, Tue Jan 12. Groups of any style bring a 60-second clip","2 answers: Angelina, Kathryn. Plus the live","70 min"],
+ ["Jan 18","busy","Bowling Green State, Jan 21 to 22. Jersey Harmony Explosion, Jan 23","Young singers: bringing youth and men into singing","1 answer: Didier. Invite slide at Bowling Green","5 min"],
+ ["Jan 25","busy","Ohio Music Education Association keynote, Jan 27 to 29","Contemporary a cappella in schools","1 answer: Alexander. Invite slide after the keynote","5 min"],
+ ["Feb 1","","Calabasas High School choir day, Fri Feb 5","New sounds: pop, EDM and small groups","3 answers: Larissa, Peri, Lisa. Plus 3 replies","15 min"],
+ ["Feb 8","busy","Midland University festival, Feb 10 to 11. Nordonia festival, Feb 12 to 13","Festivals: what judges listen for","1 answer: Madie. Invite slides at both festivals","5 min"],
+ ["Feb 15","live","Nothing listed","Live: contemporary a cappella guest, Tue Feb 16 (you pick)","2 answers: John, Jennie. Plus the live","70 min"],
+ ["Feb 22","busy","Batten University festival, Feb 25 to 26","Running a group with friends","1 answer: Seth. Invite slide at Batten","5 min"],
+ ["Mar 1","","Class Notes concerts, Mar 5 to 6 (you emcee)","Paid gigs, setlists and multitracking","3 answers: Benjamin, Echo, Nina. Plus 3 replies","15 min"],
+ ["Mar 8","busy","Sing! Toronto competition and workshops, Mar 12 to 13","Winning new listeners","1 answer: Michael (Hamburg). Invite slide in Toronto","5 min"],
+ ["Mar 15","live","Nothing listed","Live: choral guest, Tue Mar 16 (you pick)","2 answers: Ricky, Kevin. Plus the live","70 min"]];
+document.getElementById('cal').innerHTML=cal.map(([w,c,e,t,p,m])=>`<tr class="${c}"><td class="d" data-l="Week of">${w}</td><td data-l="Your calendar">${e}</td><td data-l="Theme">${t}</td><td data-l="Your part">${p}</td><td class="n" data-l="Time">${m}</td></tr>`).join('');
+const qs=[["Contemporary","Getting a professional group started in the a cappella world!","Hannah, ex Pitch Slapped at Berklee, starting a group in Boston"],["Choral","It would be cool to offer an acapella option but I’m always intimidated by the vocal percussion needs.","Amy, high school chorus teacher with 3 traditional choirs"],["Open","I’m always in need of ways of working with my chorus when what I hear is inaccurate.","Leila, director of a women’s barbershop chorus, with profound hearing loss and a cochlear implant"]];
+document.getElementById('qs').innerHTML=qs.map(([s,t,w])=>`<div class="qc"><div class="st">${s}</div><p>"${t}"</p><span>${w}</span></div>`).join('');
+const items=[["classroom","The new classroom","Six shelves, nothing deleted, every description open to all styles, music tagged by style and voicing."],["mix","One question from each world","Each Monday: one contemporary, one choral, one open. Barbershop never more than one a week."],["invite","Invite the room at your events","One slide with a QR code and a free arrangement at the end of each school, college and festival event. I make the slides."],["routine","The weekly routine","15 minutes a normal week, 5 on the road, nothing required on holidays."],["lives","Lives and guests","Tue Jan 12 member coaching (any style). Tue Feb 16 a contemporary guest, Tue Mar 16 a choral guest, both your choice. Names you'd like?"],["join","The new join question","\"What do you sing: contemporary a cappella, choir, barbershop, jazz, solo, other?\" Then a monthly mix report for you."]];
+const KEY='tv-plan-ok-v2';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+document.getElementById('ok').innerHTML=items.map(([id,h,p])=>`<div class="item" data-id="${id}"><h3>${h}</h3><p>${p}</p><div class="btns"><button type="button" class="y" aria-pressed="false">Yes</button><button type="button" class="c" aria-pressed="false">Change</button></div><textarea aria-label="What to change: ${h}" placeholder="What would you like instead?"></textarea></div>`).join('');
+for(const el of document.querySelectorAll('.item')){const id=el.dataset.id,y=el.querySelector('.y'),c=el.querySelector('.c'),t=el.querySelector('textarea');
+ const paint=()=>{const v=st[id]||{};y.setAttribute('aria-pressed',v.a==='yes');c.setAttribute('aria-pressed',v.a==='change');t.classList.toggle('show',v.a==='change');t.value=v.n||''};
+ y.addEventListener('click',()=>{st[id]={a:'yes',n:''};save();paint()});
+ c.addEventListener('click',()=>{st[id]={a:'change',n:(st[id]||{}).n||''};save();paint();t.focus()});
+ t.addEventListener('input',()=>{st[id]={a:'change',n:t.value};save()});paint()}
+document.getElementById('copy').addEventListener('click',async()=>{const s=document.getElementById('copied');
+ const txt='Total Vocal plan v2, my answers:\n'+items.map(([id,h])=>{const v=st[id];return '- '+h+': '+(!v?'not answered':v.a==='yes'?'YES':'CHANGE: '+(v.n||'(no note)'))}).join('\n');
+ const box=document.getElementById('out');box.value=txt;
+ try{await navigator.clipboard.writeText(txt);box.classList.remove('show');s.textContent='Copied. Paste it to Denis on WhatsApp.';return}catch(e){}
+ box.classList.add('show');box.focus();box.select();box.setSelectionRange(0,txt.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ s.textContent=ok?'Copied. Paste it to Denis on WhatsApp.':'Your answers are in the box below. Press and hold, Select all, Copy, then paste to Denis.'});
+}</script>
+</body></html>
