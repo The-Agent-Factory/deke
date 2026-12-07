@@ -98,7 +98,7 @@ footer{max-width:1180px;margin:48px auto 0;color:var(--ink3);font-size:.85rem}
 
 <section id="season">
   <div class="k">3 · The season, built around your calendar</div>
-  <h2>14 weeks, lighter whenever you travel</h2>
+  <h2>15 weeks, lighter whenever you travel</h2>
   <p class="sub">Your engagements come from the Events page on dekesharon.com. Each week's theme matches where you'll be, so a story from the road is also that week's content. Travel days around each event aren't listed there, so tell me if a week is heavier than it looks.</p>
   <div class="legend"><span><i style="background:#fff"></i>Normal week</span><span><i style="background:var(--busy)"></i>On the road</span><span><i style="background:var(--off)"></i>Holiday</span><span><i style="background:#fff;box-shadow:inset 4px 0 0 var(--gold)"></i>Live week</span></div>
   <table class="stack"><thead><tr><th>Week of</th><th>Your calendar</th><th>Theme</th><th>Your part</th><th>Time</th></tr></thead><tbody id="cal"></tbody></table>
@@ -153,7 +153,7 @@ const cal=[
  ["Mar 1","","Class Notes concerts, Mar 5 to 6 (you emcee)","Performing: stage presence","3 answers + 3 replies","15 min"],
  ["Mar 8","busy","Sing! Toronto competition and workshops, Mar 12 to 13","Competing: getting ready","1 answer","5 min"],
  ["Mar 15","live","Nothing listed","Live: member hot seat, Tue Mar 16","2 answers + the live","70 min"]];
-document.getElementById('cal').innerHTML=cal.map(([w,c,e,t,p,m])=>`<tr class="${c}"><td class="d">${w}</td><td>${e}</td><td>${t}</td><td>${p}</td><td class="n">${m}</td></tr>`).join('');
+document.getElementById('cal').innerHTML=cal.map(([w,c,e,t,p,m])=>`<tr class="${c}"><td class="d" data-l="Week of">${w}</td><td data-l="Your calendar">${e}</td><td data-l="Theme">${t}</td><td data-l="Your part">${p}</td><td class="n" data-l="Time">${m}</td></tr>`).join('');
 const qs=[["I direct a women's barbershop chorus with profound hearing loss, a cochlear implant and a hearing aid. I can no longer match pitch. How do I work with my chorus when what I hear is inaccurate?","Leila, chorus director"],["It would be cool to offer an a cappella option, but I'm always intimidated by the vocal percussion needs.","Amy, high school chorus teacher"],["We're a small group with a drum and bugle corps background. We struggle with learning the notes, even with learning tracks.","Lisa, librarian of her chorus"],["Help me keep singing for another 10 years, when I'll be over 100.","Tom, 91, for the holiday week"],["I started a small community choir. We don't have a budget for a director, so I've been filling in. Really I'm just faking it.","Allison, spare question"]];
 document.getElementById('qs').innerHTML=qs.map(([t,w])=>`<div class="qc"><p>"${t}"</p><span>${w}</span></div>`).join('');
 const items=[["classroom","The new classroom","Six shelves, nothing deleted, arrangements tagged by voicing."],["routine","The weekly routine","3 voice-memo answers on Monday, 3 one-line replies on Wednesday. The team runs the rest."],["rules","Lighter on the road, off on holidays","1 answer on travel weeks, nothing on holiday weeks."],["lives","Live dates","Tue Jan 12 member hot seat, Tue Feb 16 guest interview, Tue Mar 16 member hot seat. All 2 PM Eastern."],["first","The first questions","Leila, Amy and Lisa on Dec 14. Tom on Dec 21. Also: anything on your December calendar I can't see?"]];
